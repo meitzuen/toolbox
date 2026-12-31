@@ -58,6 +58,13 @@ DevTools is a comprehensive suite of essential utilities designed to streamline 
 - **Test Image Generator:** Create placeholder images for testing.
 - **Image ⇄ Base64:** Convert images to data URIs / snippets and back.
 
+## 🕳️ Finding a tool
+
+- The home screen shows the seven groups in orbit around a black hole. Pick a group, then a tool. On small screens all tools are in one list.
+- Press `Ctrl K` / `⌘K` or `/` to search, and `Esc` to go back up.
+- Every group and tool has its own address, such as `#/group/json` or `#/json-diff`, so it can be bookmarked.
+- To add a tool, create it in `src/components/tools/` and list it in `src/tools.ts`.
+
 ## 🛠️ Tech Stack
 
 - **Framework:** [React 19](https://react.dev/)

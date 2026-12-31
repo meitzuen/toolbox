@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { TOOLS } from './registry';
+import { TOOLS } from '../../tools';
 
-export default function Search({ onPick, onClose }: { onPick: (id: string) => void; onClose: () => void }) {
+export default function ToolSearch({ onPick, onClose }: { onPick: (id: string) => void; onClose: () => void }) {
   const [q, setQ] = useState('');
   const [at, setAt] = useState(0);
   const ref = useRef<HTMLDialogElement>(null);
