@@ -1,21 +1,36 @@
 import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
-import { byId } from './registry';
+import { byId, ROUND2, type Tool, type ToolProps } from './registry';
+import { fill } from './samples';
 import Rack from './Rack';
 import Stars from './Stars';
 import Poster from './Poster';
+import Hole from './Hole';
+import Prism from './Prism';
+import Sea from './Sea';
 import Search from './Search';
 
-const THEMES = [
+const THEMES = ROUND2 ? [
+  { id: 'stars', name: 'B 星圖', Shell: Stars },
+  { id: 'hole', name: 'D 黑洞', Shell: Hole },
+  { id: 'prism', name: 'E 稜鏡', Shell: Prism },
+  { id: 'sea', name: 'F 深海', Shell: Sea },
+] : [
   { id: 'rack', name: 'A 模組機架', Shell: Rack },
   { id: 'stars', name: 'B 星圖', Shell: Stars },
   { id: 'poster', name: 'C 色塊海報', Shell: Poster },
-] as const;
+];
 
 const readHash = () => {
   const [theme, ...rest] = location.hash.slice(1).split('-');
   const known = THEMES.find(t => t.id === theme);
-  return { theme: known?.id ?? 'rack', tool: known ? byId.get(rest.join('-')) ?? null : null };
+  return { theme: known?.id ?? THEMES[0].id, tool: known ? byId.get(rest.join('-')) ?? null : null };
 };
+
+function Body({ tool, onCopy, copyStatus }: { tool: Tool } & ToolProps) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => { if (ROUND2 && ref.current) fill(ref.current, tool.id); }, [tool]);
+  return <div ref={ref}><tool.View onCopy={onCopy} copyStatus={copyStatus} /></div>;
+}
 
 export default function App() {
   const [{ theme, tool }, setRoute] = useState(readHash);
@@ -49,7 +64,13 @@ export default function App() {
     return () => removeEventListener('keydown', key);
   }, [searching, tool, home]);
 
-  useEffect(() => { scrollTo(0, 0); }, [tool, theme]);
+  useEffect(() => {
+    scrollTo(0, 0);
+    // Tab rows scroll sideways on phones: bring the current tool into view.
+    const tab = document.querySelector<HTMLElement>('.theme nav:not(.switch) [aria-current]');
+    const row = tab?.parentElement;
+    if (tab && row) row.scrollLeft += tab.getBoundingClientRect().x - row.getBoundingClientRect().x - 16;
+  }, [tool, theme]);
 
   const onCopy = useCallback((text: string, id: string) => {
     navigator.clipboard.writeText(text).then(() => {
@@ -62,7 +83,7 @@ export default function App() {
   const { Shell } = THEMES.find(t => t.id === theme)!;
   const body = tool && (
     <div className="tool" key={tool.id}>
-      <Suspense fallback={<p>Loading {tool.label}</p>}><tool.View onCopy={onCopy} copyStatus={copyStatus} /></Suspense>
+      <Suspense fallback={<p>Loading {tool.label}</p>}><Body tool={tool} onCopy={onCopy} copyStatus={copyStatus} /></Suspense>
     </div>
   );
   return (

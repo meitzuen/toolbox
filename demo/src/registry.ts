@@ -8,7 +8,11 @@ export interface ToolProps { onCopy: (text: string, id: string) => void; copySta
 export type GroupId = 'jwt' | 'json' | 'gen' | 'postman' | 'lists' | 'enc' | 'img';
 export interface Tool { id: string; group: GroupId; label: string; icon: LucideIcon; glyph: string; View: ComponentType<ToolProps> }
 
-export const GROUPS: { id: GroupId; title: string }[] = [
+/** Round 2 only covers JWT and JSON: npx vite build demo --mode round2 */
+export const ROUND2 = import.meta.env.MODE === 'round2';
+const inScope = (g: GroupId) => !ROUND2 || g === 'jwt' || g === 'json';
+
+export const GROUPS = ([
   { id: 'jwt', title: 'JWT' },
   { id: 'json', title: 'JSON' },
   { id: 'gen', title: 'Generators' },
@@ -16,11 +20,11 @@ export const GROUPS: { id: GroupId; title: string }[] = [
   { id: 'lists', title: 'Lists & Others' },
   { id: 'enc', title: 'Encoding' },
   { id: 'img', title: 'Images' },
-];
+] as { id: GroupId; title: string }[]).filter(g => inScope(g.id));
 
 const load = (f: () => Promise<{ default: ComponentType<ToolProps> }>) => lazy(f);
 
-export const TOOLS: Tool[] = [
+export const TOOLS = ([
   { id: 'jwt', group: 'jwt', label: 'JWT Decoder', icon: ShieldCheck, glyph: 'eyJ…', View: load(() => import('../../src/components/tools/JwtDecoder')) },
   { id: 'jwt-encode', group: 'jwt', label: 'JWT Encoder', icon: ShieldPlus, glyph: 'HS256', View: load(() => import('../../src/components/tools/JwtEncoder')) },
   { id: 'json', group: 'json', label: 'JSON Formatter', icon: FileJson, glyph: '{ }', View: load(() => import('../../src/components/tools/JsonFormatter')) },
@@ -61,7 +65,7 @@ export const TOOLS: Tool[] = [
   { id: 'chmod', group: 'enc', label: 'Chmod Calculator', icon: KeyRound, glyph: '755', View: load(() => import('../../src/components/tools/ChmodCalculator')) },
   { id: 'image-gen', group: 'img', label: 'Test Image Generator', icon: ImagePlus, glyph: '640×480', View: load(() => import('../../src/components/tools/ImagePlaceholderGenerator')) },
   { id: 'image-b64', group: 'img', label: 'Image ⇄ Base64', icon: FileImage, glyph: 'data:', View: load(() => import('../../src/components/tools/ImageBase64')) },
-];
+] as Tool[]).filter(t => inScope(t.group));
 
 export const byId = new Map(TOOLS.map(t => [t.id, t]));
 export const toolsOf = (g: GroupId) => TOOLS.filter(t => t.group === g);

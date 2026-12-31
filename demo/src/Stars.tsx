@@ -12,19 +12,20 @@ const COLUMNS: Record<number, GroupId[][]> = {
 };
 
 function chart(w: number, h: number) {
-  const n = w >= 1080 ? 4 : w >= 640 ? 2 : 1;
-  const colW = w / n;
+  const shown = new Set(GROUPS.map(g => g.id));
+  const columns = COLUMNS[w >= 1080 ? 4 : w >= 640 ? 2 : 1].map(c => c.filter(g => shown.has(g))).filter(c => c.length);
+  const n = columns.length, colW = w / n, inset = colW > 420 ? (colW - 300) / 2 : 24;
   const size = (g: GroupId) => HEAD + toolsOf(g).length * STEP;
-  const need = COLUMNS[n].map(c => c.reduce((s, g) => s + size(g) + GAP, 0));
+  const need = columns.map(c => c.reduce((s, g) => s + size(g) + GAP, 0));
   const height = Math.max(h, ...need);
   const heads: { g: GroupId; x: number; y: number }[] = [];
   const pos: Record<string, { x: number; y: number }> = {};
-  COLUMNS[n].forEach((col, c) => {
+  columns.forEach((col, c) => {
     const slack = (height - need[c]) / (col.length + 1);
     let y = slack + GAP / 2;
     col.forEach(g => {
-      heads.push({ g, x: c * colW + 24, y });
-      toolsOf(g).forEach((t, i) => { pos[t.id] = { x: c * colW + 24 + ZIG[(i + c * 2) % 9], y: y + HEAD + i * STEP }; });
+      heads.push({ g, x: c * colW + inset, y });
+      toolsOf(g).forEach((t, i) => { pos[t.id] = { x: c * colW + inset + ZIG[(i + c * 2) % 9], y: y + HEAD + i * STEP }; });
       y += size(g) + GAP + slack;
     });
   });

@@ -17,7 +17,7 @@ export default function Search({ onPick, onClose }: { onPick: (id: string) => vo
   return (
     <dialog ref={ref} className="search" aria-label="Search tools" onClose={onClose}
       onClick={e => { if (e.target === ref.current) onClose(); }}>
-      <input id="tool-search" autoFocus autoComplete="off" value={q} placeholder="Search 40 tools" aria-label="Search tools"
+      <input id="tool-search" autoFocus autoComplete="off" value={q} placeholder={`Search ${TOOLS.length} tools`} aria-label="Search tools"
         role="combobox" aria-expanded="true" aria-controls="hits" aria-activedescendant={hits[at] ? `hit-${hits[at].id}` : undefined}
         onChange={e => { setQ(e.target.value); setAt(0); }}
         onKeyDown={e => {
